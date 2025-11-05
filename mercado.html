@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mercado Global Online 🌍</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      color: #333;
+    }
+
+    header {
+      background: #007bff;
+      color: #fff;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 2rem;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .search-bar {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .search-bar input {
+      width: 60%;
+      padding: 10px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    .produtos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .produto {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 15px;
+      text-align: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+      transition: transform 0.2s ease;
+    }
+
+    .produto:hover {
+      transform: scale(1.03);
+    }
+
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    h2 {
+      text-align: center;
+      margin-top: 40px;
+      color: #222;
+    }
+
+    .carrinho {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .item-carrinho {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px 15px;
+      width: 200px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    #total {
+      text-align: center;
+      font-size: 1.3em;
+      font-weight: bold;
+      margin: 20px 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #222;
+      color: #fff;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🍱 Mercado Global Online</h1>
+    <p>Comidas, bebidas e vinhos do mundo todo, direto na sua tela!</p>
+  </header>
+
+  <div class="container">
+    <div class="search-bar">
+      <input type="text" id="busca" placeholder="Buscar produtos, comidas, bebidas ou vinhos..." oninput="filtrarProdutos()">
+    </div>
+
+    <h2>Produtos</h2>
+    <div id="listaProdutos" class="produtos"></div>
+
+    <h2>Carrinho</h2>
+    <div id="carrinho" class="carrinho"></div>
+    <p id="total">Total: R$ 0,00</p>
+    <div style="text-align:center;">
+      <button onclick="finalizarCompra()">Finalizar Compra</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 Mercado Global Online. Todos os direitos reservados.</p>
+  </footer>
+
+  <script>
+    const produtos = [];
+    const categorias = {
+      "Grãos e Cereais": [
+        "Arroz", "Feijão Preto", "Feijão Carioca", "Lentilha", "Grão-de-bico",
+        "Milho", "Aveia", "Trigo", "Cevada", "Quinoa", "Farinha de Mandioca",
+        "Amido de Milho", "Arroz Integral", "Farinha de Milho", "Fubá"
+      ],
+      "Carnes e Peixes": [
+        "Carne Bovina", "Carne Suína", "Frango", "Peixe Tilápia", "Salmão",
+        "Atum", "Cordeiro", "Camarão", "Carne de Peru", "Linguiça Toscana",
+        "Bacon", "Carne de Pato", "Peixe Dourado", "Sardinha", "Polvo",
+        "Carne de Coelho", "Mariscos", "Carne Moída"
+      ],
+      "Frutas": [
+        "Banana", "Maçã", "Laranja", "Uva", "Abacaxi", "Melancia", "Morango",
+        "Kiwi", "Manga", "Pêra", "Cereja", "Melão", "Limão", "Mamão", "Pêssego",
+        "Coco", "Framboesa", "Mirtilo", "Maracujá", "Caqui", "Tangerina"
+      ],
+      "Verduras e Legumes": [
+        "Alface", "Tomate", "Cenoura", "Beterraba", "Batata", "Cebola", "Pimentão",
+        "Abobrinha", "Chuchu", "Couve", "Brócolis", "Espinafre", "Pepino", "Vagem",
+        "Ervilha", "Milho Verde", "Repolho", "Alho", "Gengibre", "Rabanete"
+      ],
+      "Bebidas": [
+        // Águas e refrigerantes
+        "Água Mineral", "Água com Gás", "Refrigerante Cola", "Refrigerante Laranja",
+        "Refrigerante Guaraná", "Refrigerante Limão", "Refrigerante Zero Açúcar",
+        "Refrigerante Diet", "Chá Gelado", "Chá Verde", "Chá Mate", "Suco Natural",
+        
+        // Sucos
+        "Suco de Laranja", "Suco de Uva", "Suco de Maçã", "Suco de Abacaxi",
+        "Suco de Manga", "Suco de Maracujá", "Suco Detox", "Suco de Acerola",
+        "Suco de Limão", "Suco de Morango", "Smoothie de Frutas", "Milkshake de Chocolate",
+        "Milkshake de Morango", "Milkshake de Baunilha", "Água de Coco",
+
+        // Cervejas
+        "Cerveja Pilsen", "Cerveja Lager", "Cerveja Weiss", "Cerveja IPA",
+        "Cerveja Stout", "Cerveja Porter", "Cerveja Pale Ale", "Cerveja Artesanal",
+        "Cerveja Belga", "Cerveja Alemã", "Cerveja Heineken", "Cerveja Budweiser",
+        "Cerveja Stella Artois", "Cerveja Corona", "Cerveja Guinness", "Chopp Pilsen",
+        
+        // Outras bebidas alcoólicas
+        "Vinho Tinto", "Vinho Branco", "Vinho Rosé", "Espumante", "Whisky",
+        "Vodka", "Cachaça", "Licor", "Rum", "Tequila", "Gin", "Conhaque",
+        
+        // Energéticos e cafés
+        "Café Torrado", "Café Solúvel", "Cappuccino", "Energético", "Chocolate Quente"
+      ],
+      "Adega Internacional": [
+        "Vinho Tinto Chileno", "Vinho Branco Italiano", "Vinho Rosé Francês", "Espumante Brut",
+        "Champanhe Moët & Chandon", "Prosecco Italiano", "Vinho do Porto", "Vinho Malbec Argentino",
+        "Whisky Escocês 12 anos", "Whisky Jack Daniel's", "Whisky Jameson", "Cerveja Alemã Paulaner",
+        "Cerveja Belga Duvel", "Cerveja Heineken", "Cerveja Guinness Irlandesa", "Cerveja Corona Mexicana",
+        "Tequila José Cuervo", "Rum Havana Club", "Vodka Absolut", "Vodka Smirnoff", "Gin Tanqueray",
+        "Gin Beefeater", "Cachaça 51", "Cachaça Ypióca", "Licor Amarula", "Licor Baileys", 
+        "Licor de Café Kahlúa", "Conhaque Domecq", "Vinho Verde Português", "Saké Japonês", 
+        "Vinho Tinto Syrah 750ml", "Vinho Branco Pinot Grigio 750ml", "Vinho Rosé Zinfandel 750ml", 
+        "Vinho Tinto Merlot 750ml", "Vinho Branco Riesling 750ml", "Espumante Rosé 750ml",
+        "Vinho Tinto Tempranillo 750ml", "Vinho Branco Viognier 750ml", "Vinho Tinto Malbec Reserva 750ml", 
+        "Vinho Branco Sauvignon Blanc Reserva 750ml", "Vinho do Porto Tawny 500ml", "Espumante Moscatel 750ml", 
+        "Vinho Tinto Cabernet Franc 750ml", "Vinho Branco Chardonnay Reserva 750ml", "Vinho Rosé Pinot Noir 750ml"
+      ],
+      "Laticínios": [
+        "Leite", "Queijo Mussarela", "Queijo Cheddar", "Requeijão", "Iogurte Natural",
+        "Manteiga", "Leite Condensado", "Creme de Leite", "Queijo Parmesão", "Queijo Gorgonzola",
+        "Queijo Brie", "Leite em Pó", "Iogurte Grego", "Creme de Ricota"
+      ],
+      "Padaria e Doces": [
+        "Pão Francês", "Pão Integral", "Bolo de Chocolate", "Croissant", "Donut",
+        "Torta de Limão", "Brigadeiro", "Beijinho", "Rocambole", "Cookies", "Brownie",
+        "Pão de Queijo", "Panetone", "Sonho de Padaria", "Empada", "Pudim", "Cheesecake", "Macaron"
+      ],
+      "Fast Food e Lanches": [
+        "Hambúrguer", "Batata Frita", "Pizza Calabresa", "Pizza Marguerita", "Hot Dog",
+        "Sanduíche Natural", "Taco Mexicano", "Burrito", "Kebab", "Wrap", "Coxinha", "Pastel",
+        "Esfiha", "Enroladinho de Salsicha", "Hambúrguer Vegano", "Pizza Quatro Queijos", "Tostex"
+      ],
+      "Comidas Regionais": [
+        "Feijoada Brasileira", "Acarajé", "Moqueca Baiana", "Vatapá", "Tapioca", "Farofa",
+        "Churrasco Gaúcho", "Tutu de Feijão", "Cuscuz Nordestino", "Pamonha", "Tacacá",
+        "Sushi Japonês", "Yakissoba", "Curry Indiano", "Paella Espanhola", "Risoto Italiano",
+        "Kebab Turco", "Falafel Árabe", "Chili Mexicano", "Ratatouille Francês"
+      ],
+      "Temperos e Molhos": [
+        "Sal", "Açúcar", "Pimenta-do-reino", "Alho em Pó", "Curry", "Cominho", "Orégano",
+        "Manjericão", "Salsinha", "Molho de Tomate", "Molho Inglês", "Ketchup", "Mostarda",
+        "Maionese", "Shoyu", "Molho Barbecue", "Vinagre", "Azeite de Oliva", "Molho de Pimenta"
+      ],
+      "Congelados e Prontos": [
+        "Pizza Congelada", "Lasanha Bolonhesa", "Hambúrguer Congelado", "Frango Empanado",
+        "Peixe Empanado", "Batata Congelada", "Sorvete de Creme", "Sorvete de Chocolate",
+        "Sorvete de Morango", "Picolé", "Legumes Congelados", "Sopa Pronta", "Empanado de Frango"
+      ],
+      "Doces e Sobremesas": [
+        "Chocolate ao Leite", "Chocolate Amargo", "Bala de Goma", "Geleia", "Pudim", "Gelatina",
+        "Sorvete", "Torta de Frutas", "Brownie", "Cookie", "Trufa", "Bombom", "Panqueca Doce",
+        "Crepe Doce", "Mousse de Chocolate", "Brigadeiro Gourmet"
+      ]
+    };
+
+    // Criar array completo de produtos
+    for (const categoria in categorias) {
+      categorias[categoria].forEach(nome => {
+        produtos.push({ nome, categoria, preco: (Math.random() * 50 + 5).toFixed(2) });
+      });
+    }
+
+    const carrinho = [];
+
+    function exibirProdutos(lista = produtos) {
+      const container = document.getElementById("listaProdutos");
+      container.innerHTML = "";
+      lista.forEach(produto => {
+        const div = document.createElement("div");
+        div.className = "produto";
+        div.innerHTML = `
+          <h3>${produto.nome}</h3>
+          <p><strong>Categoria:</strong> ${produto.categoria}</p>
+          <p><strong>R$ ${produto.preco}</strong></p>
+          <button onclick="adicionarCarrinho('${produto.nome}')">Adicionar ao Carrinho</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function adicionarCarrinho(nomeProduto) {
+      const produto = produtos.find(p => p.nome === nomeProduto);
+      carrinho.push(produto);
+      atualizarCarrinho();
+    }
+
+    function atualizarCarrinho() {
+      const container = document.getElementById("carrinho");
+      container.innerHTML = "";
+      let total = 0;
+      carrinho.forEach(produto => {
+        const div = document.createElement("div");
+        div.className = "item-carrinho";
+        div.innerHTML = `<p>${produto.nome} - R$ ${produto.preco}</p>`;
+        container.appendChild(div);
+        total += parseFloat(produto.preco);
+      });
+      document.getElementById("total").innerText = `Total: R$ ${total.toFixed(2)}`;
+    }
+
+    function finalizarCompra() {
+      if(carrinho.length === 0) {
+        alert("O carrinho está vazio!");
+        return;
+      }
+      alert(`Compra finalizada! Total: R$ ${carrinho.reduce((sum, p) => sum + parseFloat(p.preco), 0).toFixed(2)}`);
+      carrinho.length = 0;
+      atualizarCarrinho();
+    }
+
+    function filtrarProdutos() {
+      const query = document.getElementById("busca").value.toLowerCase();
+      const filtrados = produtos.filter(p => p.nome.toLowerCase().includes(query) || p.categoria.toLowerCase().includes(query));
+      exibirProdutos(filtrados);
+    }
+
+    exibirProdutos();
+  </script>
+</body>
+</html>
